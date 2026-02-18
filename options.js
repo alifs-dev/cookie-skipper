@@ -24,29 +24,32 @@ function renderList() {
   textsList.innerHTML = '';
   texts.forEach((text, i) => {
     const li = document.createElement('li');
-    li.innerHTML = `
-      <input type="text" value="${escapeHtml(text)}" data-index="${i}" />
-      <button class="btn-remove" data-index="${i}" title="Supprimer">✕</button>
-    `;
-    textsList.appendChild(li);
-  });
 
-  textsList.querySelectorAll('.btn-remove').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const idx = parseInt(e.currentTarget.dataset.index);
-      texts.splice(idx, 1);
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = text;
+    input.dataset.index = i;
+
+    const btn = document.createElement('button');
+    btn.className = 'btn-remove';
+    btn.dataset.index = i;
+    btn.title = 'Supprimer';
+    btn.textContent = '✕';
+    btn.addEventListener('click', () => {
+      texts.splice(i, 1);
       renderList();
     });
-  });
-}
 
-function escapeHtml(str) {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    li.appendChild(input);
+    li.appendChild(btn);
+    textsList.appendChild(li);
+  });
 }
 
 function getTextsFromDOM() {
-  const inputs = textsList.querySelectorAll('input[type="text"]');
-  return Array.from(inputs).map(input => input.value).filter(t => t.trim() !== '');
+  return Array.from(textsList.querySelectorAll('input[type="text"]'))
+    .map(input => input.value)
+    .filter(t => t.trim() !== '');
 }
 
 // Load saved texts
@@ -61,7 +64,6 @@ browser.storage.local.get({ texts: DEFAULT_TEXTS }).then(({ texts: saved }) => {
 addBtn.addEventListener('click', () => {
   const val = newTextInput.value.trim();
   if (val) {
-    // Sync texts array from DOM before adding
     texts = getTextsFromDOM();
     texts.push(val);
     renderList();
@@ -75,7 +77,6 @@ newTextInput.addEventListener('keydown', (e) => {
 });
 
 saveBtn.addEventListener('click', () => {
-  // Always read directly from DOM to capture any edits
   const filtered = getTextsFromDOM();
   browser.storage.local.set({ texts: filtered }).then(() => {
     texts = filtered;
