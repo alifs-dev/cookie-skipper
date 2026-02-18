@@ -62,7 +62,7 @@ function showNotification(message) {
   const notif = document.createElement('div');
   notif.style.cssText = `
     position: fixed;
-    top: 20px;
+    bottom: 20px;
     right: 20px;
     background: #2ecc71;
     color: white;

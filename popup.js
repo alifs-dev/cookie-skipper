@@ -16,7 +16,13 @@ const countInfo = document.getElementById('countInfo');
 
 browser.storage.local.get({ texts: DEFAULT_TEXTS, enabled: true }).then(({ texts, enabled }) => {
   toggle.checked = enabled;
-  countInfo.innerHTML = `<span>${texts.length}</span> texte(s) configuré(s)`;
+
+  // Remplace innerHTML par des noeuds DOM sûrs
+  const span = document.createElement('span');
+  span.textContent = texts.length;
+  countInfo.textContent = '';
+  countInfo.appendChild(span);
+  countInfo.appendChild(document.createTextNode(' texte(s) configuré(s)'));
 });
 
 toggle.addEventListener('change', () => {
